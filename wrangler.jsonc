@@ -1,0 +1,9 @@
+{
+  // Deploys this folder as the static site at pixelgazing.net.
+  // "name" must match the Worker's name in the Cloudflare dashboard.
+  "name": "pixelgazing",
+  "compatibility_date": "2026-12-01",
+  // The pixelgazing.net domain is managed in the dashboard, so no "routes" here.
+  "workers_dev": false,
+  "assets": { "directory": "." }
+}
