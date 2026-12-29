@@ -1,0 +1,457 @@
+/*	R	ED156F	G	00AE8E	B	00A2E5	*/
+@import url('https://fonts.googleapis.com/css?family=Heebo:100,300,900');
+
+
+		
+/* starfield
+	
+	* Thanks to Keith Clark and his "starfield" demo:
+	* http://codepen.io/keithclark/pen/zqcEd
+	* Additional Thanks to Bryan Braun's After Dark alteration
+	* https://www.bryanbraun.com/after-dark-css/all/warp.html
+*/
+	
+    .stars {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      -webkit-background-size: cover;
+      -moz-background-size: cover;
+      -o-background-size: cover;
+      background-size: cover;
+      -webkit-animation: zoom 2s infinite;
+      -moz-animation: zoom 2s infinite;
+      -o-animation: zoom 2s infinite;
+      animation: zoom 2s infinite;
+      opacity: 0;
+    }
+
+    .stars:nth-child(1) {
+      background: url(stars1.png) no-repeat center center fixed;
+      -webkit-animation-delay: 0s;
+      -moz-animation-delay: 0s;
+      -o-animation-delay: 0s;
+      animation-delay: 0s;
+    }
+    .stars:nth-child(2) {
+      background: url(stars2.png) no-repeat center center fixed;
+      -webkit-animation-delay: 500ms;
+      -moz-animation-delay: 500ms;
+      -o-animation-delay: 500ms;
+      animation-delay: 500ms;
+    }
+    .stars:nth-child(3) {
+      background: url(stars3.png) no-repeat center center fixed;
+      -webkit-animation-delay: 1s;
+      -moz-animation-delay: 1s;
+      -o-animation-delay: 1s;
+      animation-delay: 1s;
+    }
+    .stars:nth-child(4) {
+      background: url(stars4.png) no-repeat center center fixed;
+      -webkit-animation-delay: 1500ms;
+      -moz-animation-delay: 1500ms;
+      -o-animation-delay: 1500ms;
+      animation-delay: 1500ms;
+    }
+    .stars:nth-child(5) {
+      background: url(stars1.png) no-repeat center center fixed;
+      -webkit-animation-delay: 2s;
+      -moz-animation-delay: 2s;
+      -o-animation-delay: 2s;
+      animation-delay: 2s;
+    }
+    .stars:nth-child(6) {
+      background: url(stars2.png) no-repeat center center fixed;
+      -webkit-animation-delay: 2500ms;
+      -moz-animation-delay: 2500ms;
+      -o-animation-delay: 2500ms;
+      animation-delay: 2500ms;
+    }
+    .stars:nth-child(7) {
+      background: url(stars3.png) no-repeat center center fixed;
+      -webkit-animation-delay: 3s;
+      -moz-animation-delay: 3s;
+      -o-animation-delay: 3s;
+      animation-delay: 3s;
+    }
+    .stars:nth-child(8) {
+      background: url(stars4.png) no-repeat center center fixed;
+      -webkit-animation-delay: 3500ms;
+      -moz-animation-delay: 3500ms;
+      -o-animation-delay: 3500ms;
+      animation-delay: 3500ms;
+    }
+    .stars:nth-child(9) {
+      background: url(stars1.png) no-repeat center center fixed;
+      -webkit-animation-delay: 4s;
+      -moz-animation-delay: 4s;
+      -o-animation-delay: 4s;
+      animation-delay: 4s;
+    }
+
+    @-webkit-keyframes zoom {
+      0% {
+        opacity: 0;
+        -webkit-transform: scale(0.5);
+        -moz-transform: scale(0.5);
+        -ms-transform: scale(0.5);
+        -o-transform: scale(0.5);
+        transform: scale(0.5);
+        -webkit-animation-timing-function: ease-in;
+        -moz-animation-timing-function: ease-in;
+        -o-animation-timing-function: ease-in;
+        animation-timing-function: ease-in;
+      }
+      50% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+        -webkit-transform: scale(2.8);
+        -moz-transform: scale(2.8);
+        -ms-transform: scale(2.8);
+        -o-transform: scale(2.8);
+        transform: scale(2.8);
+        -webkit-animation-timing-function: linear;
+        -moz-animation-timing-function: linear;
+        -o-animation-timing-function: linear;        
+        animation-timing-function: linear;
+      }
+      100% {
+        opacity: 0;
+        -webkit-transform: scale(3.5);
+        -moz-transform: scale(3.5);
+        -ms-transform: scale(3.5);
+        -o-transform: scale(3.5);
+        transform: scale(3.5);
+      }
+    }
+    @-moz-keyframes zoom {
+      0% {
+        opacity: 0;
+        -webkit-transform: scale(0.5);
+        -moz-transform: scale(0.5);
+        -ms-transform: scale(0.5);
+        -o-transform: scale(0.5);
+        transform: scale(0.5);
+        -webkit-animation-timing-function: ease-in;
+        -moz-animation-timing-function: ease-in;
+        -o-animation-timing-function: ease-in;
+        animation-timing-function: ease-in;
+      }
+      50% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+        -webkit-transform: scale(2.8);
+        -moz-transform: scale(2.8);
+        -ms-transform: scale(2.8);
+        -o-transform: scale(2.8);
+        transform: scale(2.8);
+        -webkit-animation-timing-function: linear;
+        -moz-animation-timing-function: linear;
+        -o-animation-timing-function: linear;        
+        animation-timing-function: linear;
+      }
+      100% {
+        opacity: 0;
+        -webkit-transform: scale(3.5);
+        -moz-transform: scale(3.5);
+        -ms-transform: scale(3.5);
+        -o-transform: scale(3.5);
+        transform: scale(3.5);
+      }
+    }
+    @-o-keyframes zoom {
+      0% {
+        opacity: 0;
+        -webkit-transform: scale(0.5);
+        -moz-transform: scale(0.5);
+        -ms-transform: scale(0.5);
+        -o-transform: scale(0.5);
+        transform: scale(0.5);
+        -webkit-animation-timing-function: ease-in;
+        -moz-animation-timing-function: ease-in;
+        -o-animation-timing-function: ease-in;
+        animation-timing-function: ease-in;
+      }
+      50% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+        -webkit-transform: scale(2.8);
+        -moz-transform: scale(2.8);
+        -ms-transform: scale(2.8);
+        -o-transform: scale(2.8);
+        transform: scale(2.8);
+        -webkit-animation-timing-function: linear;
+        -moz-animation-timing-function: linear;
+        -o-animation-timing-function: linear;        
+        animation-timing-function: linear;
+      }
+      100% {
+        opacity: 0;
+        -webkit-transform: scale(3.5);
+        -moz-transform: scale(3.5);
+        -ms-transform: scale(3.5);
+        -o-transform: scale(3.5);
+        transform: scale(3.5);
+      }
+    }
+    @keyframes zoom {
+      0% {
+        opacity: 0;
+        -webkit-transform: scale(0.5);
+        -moz-transform: scale(0.5);
+        -ms-transform: scale(0.5);
+        -o-transform: scale(0.5);
+        transform: scale(0.5);
+        -webkit-animation-timing-function: ease-in;
+        -moz-animation-timing-function: ease-in;
+        -o-animation-timing-function: ease-in;
+        animation-timing-function: ease-in;
+      }
+      50% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+        -webkit-transform: scale(2.8);
+        -moz-transform: scale(2.8);
+        -ms-transform: scale(2.8);
+        -o-transform: scale(2.8);
+        transform: scale(2.8);
+        -webkit-animation-timing-function: linear;
+        -moz-animation-timing-function: linear;
+        -o-animation-timing-function: linear;        
+        animation-timing-function: linear;
+      }
+      100% {
+        opacity: 0;
+        -webkit-transform: scale(3.5);
+        -moz-transform: scale(3.5);
+        -ms-transform: scale(3.5);
+        -o-transform: scale(3.5);
+        transform: scale(3.5);
+      }
+    }
+
+
+
+body {
+	font-family: Heebo, sans-serif;
+	font-weight: 300;
+	letter-spacing: auto;
+	background: black;
+	overflow: hidden;
+	color: #ddd;
+
+padding-left: constant(safe-area-inset-left);
+padding-right: constant(safe-area-inset-right);
+
+	}
+	::selection { background: #000; }
+
+h1,h2,h3,h4,h5,h6,p {
+	font-family: Heebo, sans-serif;
+	font-weight: 300;
+	letter-spacing: -0.01em;
+	margin-bottom: 7vh;
+	}
+a {
+	line-height: inherit;
+	color: #eee;
+	text-decoration: none;
+	cursor: pointer;
+ }
+a:hover, a:focus {
+	color: #ED156F; }
+.boldr {
+	font-weight: 900;
+	line-height: 1em;
+}
+.marge {
+	margin-top: 2.16em;
+}
+.thinr {
+	font-weight: 100;
+	line-height: 0.9em;
+
+}
+.blu {
+	background-color: rgba(0, 161, 230, 0.87);
+	border-radius: 0.1em;
+	padding: 1em;
+	color: #191919;	
+}
+.bign {
+	font-size: 2em;
+}
+/* Background */
+@keyframes animatedBackground 
+	{ from { background-position: 0 0; } 
+		to { background-position: 0 -20000vh; } }
+
+		#animated-area	{ 
+			width: 100vw; 
+			height: 100%; 
+/*			background-image: url('../a/stars.gif'); 
+	*/
+			background-size: cover;
+			background-repeat: repeat-y;
+			animation: animatedBackground 27000s linear infinite;
+			position: fixed;
+			z-index: -1;
+			overflow: hidden;
+
+}
+		#animated-area-fg	{ 
+			width: 100vw; 
+			height: 100%; 
+/*			background-image: url('../a/stars.png');
+	*/
+			background-size: cover;
+			background-repeat: repeat-y;
+			animation: animatedBackground 25000s linear infinite;
+				overflow: hidden;
+
+}
+
+
+		#vignette {
+			width: 100vw; 
+			height: 100%; 
+			background-image: url('../a/vignette.png');
+			background-size: cover;
+			background-position: center center;
+			opacity: 0.9;
+				overflow: hidden;
+		}
+
+/* Logo */
+#logo {
+height: 90vh;
+margin: 0 22vw;
+background: url('../a/logo.svg') center center;
+background-repeat: no-repeat;
+			overflow: hidden;
+			font-size: 0;
+}
+@media print, screen and (max-width: 31.5em) {
+	#logo {
+margin: 0 5vw;
+		 } }
+
+@media print, screen and (min-width: 90em) {
+	#logo {
+margin: 0 35vw;
+		 } }
+
+/* buttons */
+.button {
+	font-size: 99%;
+	background-color: rgba(238, 22, 112, 0.27);
+	border-radius: 1em;
+	border-color:  rgba(238, 22, 112, 0.90);
+	}
+.button:hover, .button:focus {
+	background-color: rgba(238, 22, 112, 0.1);
+	color: #ddd; 
+	}
+.button {
+	color: white;
+	background-color: rgba(238, 22, 112, 0.27);
+	border-radius: 1em;
+	border-color:  rgba(238, 22, 112, 0.90);
+}
+/* Menu */
+.js-off-canvas-overlay {
+background: transparent;
+	}
+.off-canvas { transition: transform 0.77s ease;	background: transparent; }
+.position-bottom {
+	z-index: 5;
+	overflow: hidden;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  height: 20vh;
+  position: fixed;
+  -ms-transform: translateY(108vh);
+	  transform: translateY(108vh);
+  overflow-x: auto; }
+  .position-bottom.is-open ~ .off-canvas-content {
+	-ms-transform: translateY(-108vh);
+		transform: translateY(-108vh); }
+  .position-bottom.is-transition-push::after {
+	position: fixed;
+	top: 50vh;
+	left: 0;
+	height: 1px;
+	width: 100%;
+	box-shadow: none;
+	content: " "; }
+.reveal.full {
+  border: 0;
+  border-radius: 0;
+  background-color: rgba(32, 32, 32, 0.95);
+  padding: 1em;
+  color: #ddd;
+  }
+
+  @media screen and (max-width: 39.9375em) {
+    .reveal.full {
+      top: 0;
+      left: 0;
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      height: 100vh;
+      min-height: 100vh;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+       } }
+
+.close-button {
+  position: absolute;
+  color: #ED156F;
+  cursor: pointer;
+  margin: 0.3em; }
+  .close-button:hover, .close-button:focus {
+	color: #06ffbd; }
+	.close-button:active {
+		color: #00AE8E;
+	}	
+
+iframe {
+	border: 0px;
+	width: 100%;
+	height: 27em;
+	background: transparent;
+	
+}
+		p.error, p.success {
+			font-weight: bold;
+			padding: 10px;
+			border: 1px solid;
+		}
+		p.error {
+			background: #ffc0c0;
+			color: #900;
+		}
+		p.success {
+			background: #b3ff69;
+			color: #4fa000;
+		}
+
+		label { color: #eee ;}
+		
+		
+		
+		

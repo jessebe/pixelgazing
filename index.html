@@ -1,33 +1,136 @@
 <!doctype html>
 <html class="no-js" lang="en" dir="ltr">
   <head>
-    <meta charset="utf-8">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pixelgazing Design</title>
-    <link rel="stylesheet" href="css/foundation.css">
-    <link rel="stylesheet" href="css/app.css">
+	<meta charset="utf-8">
+	<meta http-equiv="x-ua-compatible" content="ie=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no viewport-fit=cover" />
+
+	<meta name="apple-mobile-web-app-capable" content="yes">
+
+	<title>Pixelgazing Design</title>
+	<link rel="stylesheet" href="a/foundation.min.css">
+	<link rel="stylesheet" href="a/app.css">
+
   </head>
-  <body>
-    <header class="hero">
-      <iframe class="hero-orbs" src="orbs/index.html#embed" title="Animated orbs" tabindex="-1" aria-hidden="true"></iframe>
-      <div class="hero-text">
-        <h1>Pixelgazing Design</h1>
-        <a href="orbs/">Play the orbs with sound</a>
-      </div>
-    </header>
+<body>
+	<div id="animated-area">
+				<a  data-toggle="offCanvasBottom">
+					<h1 id="logo" class="ease slow">Pixelgazing Design</h1>
+				</a>
+	</div>
+<!--	Links	-->
+	<div class="off-canvas-wrapper">
+		<div class="off-canvas-wrapper-inner" data-off-canvas-wrapper>
+			<div class="off-canvas is-open position-bottom text-center" id="offCanvasBottom" data-off-canvas data-position="bottom">
 
-    <div class="row">
-      <div class="large-12 columns">
-        <div class="callout">
-          <h3>Portfolio</h3>
-        </div>
-      </div>
-    </div>
 
-    <script src="js/vendor/jquery.js"></script>
-    <script src="js/vendor/what-input.js"></script>
-    <script src="js/vendor/foundation.js"></script>
-    <script src="js/app.js"></script>
+				<a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#106;&#101;&#115;&#115;&#101;&#64;&#114;&#97;&#116;&#116;&#108;&#114;&#46;&#110;&#101;&#116;">
+					<h5 class="button">Contact</h5>
+				</a>
+<!--				
+				<a data-open="AboutUsModal">
+					<h5 class="button">About Us</h5>
+				</a>
+
+<a data-open="PortfolioModal">
+					<h5 class="button">Portfolio</h5>
+				</a>
+				<script id="setmore_script" type="text/javascript" src="https://my.setmore.com/js/iframe/setmore_iframe.js"></script>
+				<a id="Setmore_button_iframe" href="https://my.setmore.com/bookingpage/82471408-d556-4418-b848-1cf5faae3865">
+					<h5 class="button">Setup Meeting</h5>
+				</a>
+-->
+
+			</div>
+<!--	Title	-->
+			<div class="off-canvas-content" data-off-canvas-content>
+			</div>
+		</div>
+	</div>
+<!--	About Us	-->
+	<div class="reveal full" id="AboutUsModal" data-reveal data-close-on-click="true" data-animation-in="fade-in" data-animation-out="fade-out">
+		<button class="close-button float-right" data-close aria-label="Close modal" type="button">
+			<span aria-hidden="true" class="bign boldr">&times;</span>
+		</button>
+		<div class="row"><div class="small-12 columns">
+			<h2 class="thinr bign marge">
+
+			<p class="text-justify">
+				Pixelgazing can help you make a great impression and build a lasting relationship.  	
+				<h2 class="thinr bign text-center">
+				<a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#106;&#101;&#115;&#115;&#101;&#64;&#114;&#97;&#116;&#116;&#108;&#114;&#46;&#110;&#101;&#116;">Great design and services for your projects.
+				</h2>
+			</p>
+			<p class="boldr bign text-center">
+			Feel free to contact us to find out more.</a>
+			</p>
+		</div></div>
+		<button class="close-button float-right" data-close aria-label="Close modal" type="button">
+			<span aria-hidden="true" class="bign boldr">&times;</span>
+		</button>
+	</div>
+
+<!--		<div class="row"><div class="small-12 medium-4 columns">
+			<img src="a/jesse.jpg">
+		</div>
+	
+
+		<div class="small-11 columns">
+
+		</div></div>
+		-->	
+
+<!--	Portfolio	
+	<div class="reveal full" id="PortfolioModal"  data-reveal data-close-on-click="true" data-animation-in="fade-in" data-animation-out="fade-out">
+		<button class="close-button float-right" data-close aria-label="Close modal" type="button">
+			<span aria-hidden="true" class="bign boldr">&times;</span>
+		</button>
+			<div class="row"><div class="small-12 columns">
+
+			<h2 class="boldr">
+
+			A selection of our work.
+		</h2>
+		<p class="text-justify">
+			Coming soon...
+		</p>
+			</div></div>
+		<button class="close-button" data-close aria-label="Close modal" type="button">
+			<span aria-hidden="true" class="bign boldr">&times;</span>
+		</button>
+	</div>
+-->
+<!--	Contact	-->
+	<div class="reveal full" id="ContactModal"  data-reveal data-close-on-click="true" data-animation-in="fade-in" data-animation-out="fade-out">
+
+		<div class="row"><div class="small-8 medium-6 medium-centered columns">
+			<h2 class="boldr">Let us know.</h2>
+			<h3><a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#106;&#101;&#115;&#115;&#101;&#64;&#114;&#97;&#116;&#116;&#108;&#114;&#46;&#110;&#101;&#116;">Send an email</a></h3>
+	</div></div>
+
+
+
+
+
+		<button class="close-button" data-close aria-label="Close modal" type="button">
+			<span aria-hidden="true" class="bign boldr">&times;</span>
+		</button>
+	</div>
+<div>
+<div class="stars"></div>
+<div class="stars"></div>
+<div class="stars"></div>
+<div class="stars"></div>
+<div class="stars"></div>
+<div class="stars"></div>
+<div class="stars"></div>
+<div class="stars"></div>
+<div class="stars"></div>
+</div>
+
+	<script src="a/vendor/jquery.js"></script>
+	<script src="a/vendor/what-input.js"></script>
+	<script src="a/vendor/foundation.min.js"></script>
+	<script src="a/app.js"></script>
   </body>
 </html>
