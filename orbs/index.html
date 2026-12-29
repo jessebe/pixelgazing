@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Responsive orbs</title>
+<meta name="claude:search" content="A full-screen generative visual of overlapping translucent orbs in green, pink, violet and blue that swell and shift with sound. Drag to push the orbs, click to burst them, load an audio file, or tune reaction, goo, softness and color. A VJ-style audio visualizer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#0a1424;color:#f4f1f6;color-scheme:dark;font:15px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#panel{position:fixed;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:14px 16px;border-radius:18px;background:#0a1424e0;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{min-height:44px;padding:0 15px;border:0;border-radius:22px;background:#ffffff1c;color:inherit;font:inherit;cursor:pointer;max-width:100%}
+select{font-size:16px}option{color:#111;background:#fff}
+button:hover{background:#ffffff30}button[aria-pressed=true]{background:#f2aa9c;color:#1c1220}
+:focus-visible{outline:3px solid #9fc4ff;outline-offset:2px}
+.end{margin-left:auto}
+.sl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 18px}
+label{display:grid;font-size:14px}input[type=range]{width:100%;height:32px;margin:0;accent-color:#f2aa9c}
+#msg{margin:0;font-size:14px;color:#cfd3e4;flex:1 1 200px}
+#lv{display:flex;gap:4px;width:84px;height:28px;align-items:end}#lv i{flex:1;height:100%;background:#7fd0a0;transform:scaleY(.04);transform-origin:bottom}#lv i+i{background:#f2aa9c}#lv i+i+i{background:#b49cf5}
+#show{position:fixed;right:16px;bottom:16px;background:#0a1424e0}
+[hidden]{display:none!important}
+.idle canvas{cursor:none}.idle #panel,.idle #show{opacity:0;pointer-events:none}
+@media(max-width:560px){.sl{grid-template-columns:1fr 1fr}#panel{left:8px;right:8px;bottom:8px;padding:12px}button{padding:0 12px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Animated translucent orbs. Drag to push them, click to burst."></canvas>
+<div id="panel">
+  <div class="row" id="src">
+    <button id="demo" aria-pressed="true">Built-in pulse</button>
+    <button id="file" aria-pressed="false">Audio file</button>
+    <button id="mic" aria-pressed="false">Microphone</button>
+    <select id="dev" aria-label="Audio input" hidden></select>
+    <input id="pick" type="file" accept="audio/*,video/mp4" hidden>
+    <button id="full" class="end">Full screen</button>
+    <button id="hide">Hide</button>
+  </div>
+  <div class="sl">
+    <label>Reaction<input id="react" type="range" min="0" max="2" step=".01" value="1"></label>
+    <label>Goo<input id="goo" type="range" min="0" max="1" step=".01" value=".5"></label>
+    <label>Softness<input id="soft" type="range" min="0" max="1" step=".01" value=".4"></label>
+    <label>Color shift<input id="hue" type="range" min="0" max="1" step=".01" value="0"></label>
+  </div>
+  <div class="row"><div id="lv" title="Bass, mids, treble"><i></i><i></i><i></i></div><p id="msg" role="status">Drag to push the orbs. Click to burst them. Press H to hide controls.</p></div>
+</div>
+<button id="show" hidden>Controls</button>
+<audio id="au" loop></audio>
+<script>
+{
+const $=i=>document.getElementById(i), cv=$('c'), msg=t=>$('msg').textContent=t;
+const N=14, M=N*3, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- picture: every pixel walks the orbs from front to back ---------- */
+const FS=`#version 300 es
+precision highp float;
+#define N ${N}
+uniform vec2 R; uniform float goo,soft,hue,flash,T;
+uniform vec4 C[N*3];   // blob: x, y, radius, stretch
+uniform vec4 P[N];     // layer: gradient angle, depth 0..1, opacity, tilt
+uniform vec3 A[N],B[N];
+out vec4 o;
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+vec3 spin(vec3 c,float a){vec3 k=vec3(.57735);return c*cos(a)+cross(k,c)*sin(a)+k*dot(k,c)*(1.-cos(a));}
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+void main(){
+  vec2 p=(gl_FragCoord.xy*2.-R)/R.y;
+  vec3 col=vec3(0.); float left=1.,odd=0.;
+  for(int i=0;i<N;i++){
+    vec4 q=P[i]; float cs=cos(q.w),sn=sin(q.w),d=1e3;
+    for(int j=0;j<3;j++){
+      vec4 c=C[i*3+j]; vec2 v=p-c.xy; v=vec2(cs*v.x+sn*v.y,cs*v.y-sn*v.x); v.y/=c.w;
+      d=smin(d,length(v)-c.z,.02+goo*.6);
+    }
+    float e=.004+soft*q.y*q.y*.16, in_=smoothstep(e,-e,d);
+    if(in_<.002)continue;
+    vec4 m=C[i*3]; vec2 n=(p-m.xy)/m.z;
+    float g=smoothstep(.05,.95,dot(n,vec2(cos(q.x),sin(q.x)))*.5+.5);
+    vec3 a=mix(A[i],B[i],g);
+    int k=(i+5)%N; vec3 b=mix(B[k],A[k],g);         // odd overlaps swap color: hard inner patches
+    vec3 c=mix(a,b,odd*.75);
+    float edge=exp(-abs(d)*(26.-16.*q.y));
+    c=c*(1.12-.62*q.y)+edge*.15*(1.-q.y)+flash*.10*(1.-q.y);
+    float al=in_*min(.95,q.z+edge*.16);
+    col+=left*al*c; left*=1.-al;
+    odd=mix(odd,1.-odd,in_);
+    p-=n*in_*.09*(1.-q.y*.5);                       // each orb bends what is behind it
+  }
+  col+=left*mix(vec3(.01,.03,.09),vec3(.02,.10,.12),p.y*.5+.5);
+  col=max(spin(col,hue*6.28318),0.);
+  col+=(hash(gl_FragCoord.xy+T)-.5)*.035;
+  o=vec4(pow(col,vec3(.92)),1.);
+}`;
+const gl=cv.getContext('webgl2',{antialias:false,powerPreference:'high-performance'});
+let U={};
+const setup=()=>{
+  const pr=gl.createProgram();
+  for(const [t,s] of [[gl.VERTEX_SHADER,`#version 300 es
+void main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}`],[gl.FRAGMENT_SHADER,FS]]){
+    const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(sh));
+    gl.attachShader(pr,sh);
+  }
+  gl.linkProgram(pr);gl.useProgram(pr);
+  for(const u of ['R','goo','soft','hue','flash','T','C','P','A','B'])U[u]=gl.getUniformLocation(pr,u);
+};
+
+/* ---------- the orbs ---------- */
+let seed=11; const rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(b-a)*seed/2147483647};
+const pink=[.97,.62,.57],green=[.13,.62,.33],violet=[.70,.55,.98],blue=[.12,.26,.95],teal=[.32,.62,.62],pine=[.05,.30,.25],lime=[.45,.66,.25],rose=[.72,.36,.42],pale=[.95,.86,.90];
+const duo=[[pink,lime],[pale,violet],[teal,green],[pink,green],[violet,blue],[pink,teal],[green,pine],[violet,rose],[blue,violet],[rose,pine],[green,teal],[blue,pine],[rose,violet],[pine,blue]];
+const spots=[[.12,.55],[-.1,-.55],[-.95,.25],[.42,-.4],[.92,.7],[.95,-.75],[-.5,.25],[-.92,-.9],[.6,.15],[-.3,.75],[.15,-.95],[-.65,-.35],[.3,.1],[-.2,.1]];
+const orbs=duo.map((d,i)=>({i,d,hx:spots[i][0],hy:spots[i][1],x:0,y:0,vx:0,vy:0,z:i/(N-1),
+  r:i<6?rnd(.40,.56):rnd(.36,.62),s:rnd(.9,1.25),a:rnd(0,6.28),t:rnd(0,6.28),w:rnd(.5,1.2),
+  k:[0,1].map(()=>({a:rnd(0,6.28),r:rnd(.45,.8),d:rnd(.6,1.25)}))}));
+const Cd=new Float32Array(M*4),Pd=new Float32Array(N*4);
+const Ad=new Float32Array(duo.flatMap(d=>d[0])),Bd=new Float32Array(duo.flatMap(d=>d[1]));
+
+/* ---------- sound ---------- */
+let ac,an,bins,mode=calm?'still':'demo',stream,fileNode,micNode,url;
+const lv=[0,0,0],peak=[.2,.2,.2]; let slow=0,flash=0,last=0;
+const engine=async()=>{
+  if(!ac){ac=new (window.AudioContext||webkitAudioContext)();an=ac.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.55;bins=new Uint8Array(an.frequencyBinCount)}
+  await ac.resume();
+};
+const band=(lo,hi)=>{const w=ac.sampleRate/an.fftSize;let s=0,n=0;for(let i=Math.max(1,Math.round(lo/w));i<=hi/w&&i<bins.length;i++){s+=bins[i];n++}return n?s/n/255:0};
+const listen=(t,dt)=>{
+  let raw=[0,0,0];
+  if(mode==='demo'){const b=t*1.8,f=b%1,h=(b*2)%1;raw=[Math.exp(-f*5)*(Math.floor(b)%4===3?.6:1),.35+.3*Math.sin(t*.9)+.25*Math.exp(-((b+.5)%1)*6),Math.exp(-h*8)*.7]}
+  else if(mode!=='still'&&an){
+    an.getByteFrequencyData(bins);
+    raw=[band(25,150),band(200,2000),band(3000,11000)].map((v,i)=>{
+      peak[i]=Math.max(v,peak[i]*Math.exp(-dt/9),.12);          // auto level for quiet or loud rooms
+      return Math.pow(Math.max(0,v/peak[i]-.25)/.75,1.4)*Math.min(1,v/.08)});
+  }
+  raw.forEach((v,i)=>lv[i]+=(v-lv[i])*(1-Math.exp(-dt*(v>lv[i]?38:7))));
+  slow+=(raw[0]-slow)*(1-Math.exp(-dt*2));
+  if(raw[0]>slow*1.45+.12&&t-last>.22){last=t;flash=1;burst(0,0,.35*+$('react').value)}
+  flash*=Math.exp(-dt*6);
+};
+const stopAll=()=>{$('au').pause();stream?.getTracks().forEach(x=>x.stop());stream=null;micNode?.disconnect();micNode=null;$('dev').hidden=true};
+const setMode=m=>{mode=m;peak.fill(.2);for(const b of ['demo','file','mic'])$(b).setAttribute('aria-pressed',b===m)};
+const playFile=async f=>{
+  if(!f)return; stopAll();
+  try{
+    await engine(); if(url)URL.revokeObjectURL(url); url=URL.createObjectURL(f); const au=$('au'); au.src=url;
+    if(!fileNode){fileNode=ac.createMediaElementSource(au);fileNode.connect(an);fileNode.connect(ac.destination)}
+    await au.play(); setMode('file'); msg('Playing '+f.name);
+  }catch(e){setMode('demo');msg('That file could not be played. Try an MP3, WAV or M4A.')}
+};
+const useMic=async id=>{
+  stopAll();
+  try{
+    await engine();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    micNode=ac.createMediaStreamSource(stream); micNode.connect(an); setMode('mic'); msg('Listening. Choose another input to use an audio interface.');
+    const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'), now=stream.getAudioTracks()[0].getSettings().deviceId;
+    $('dev').replaceChildren(...ds.map((d,i)=>new Option(d.label||'Input '+(i+1),d.deviceId,false,d.deviceId===now))); $('dev').hidden=ds.length<2;
+  }catch(e){setMode('demo');msg('Microphone access was refused or is not available here.')}
+};
+$('demo').onclick=()=>{stopAll();setMode('demo');msg('Reacting to the built-in pulse, which is silent.')};
+$('file').onclick=()=>{$('pick').value='';$('pick').click()}; $('pick').onchange=e=>playFile(e.target.files[0]);
+$('mic').onclick=()=>useMic(); $('dev').onchange=e=>useMic(e.target.value);
+let framed=true; try{framed=self!==top}catch(e){}
+if(framed||!navigator.mediaDevices)$('mic').hidden=true;
+if(calm){$('demo').setAttribute('aria-pressed','false');msg('Motion is reduced to match your system setting. Choose a sound source to start.')}
+addEventListener('dragover',e=>e.preventDefault()); addEventListener('drop',e=>{e.preventDefault();playFile(e.dataTransfer.files[0])});
+
+/* ---------- hands ---------- */
+const burst=(x,y,f)=>{for(const o of orbs){const dx=o.x-x,dy=o.y-y,l=Math.hypot(dx,dy)+.15;const k=f/(l+.5)*(1.2-o.z*.7);o.vx+=dx/l*k;o.vy+=dy/l*k}};
+const at=e=>[(e.clientX*2-innerWidth)/innerHeight,(innerHeight-e.clientY*2)/innerHeight];
+let pt=null;
+cv.onpointerdown=e=>{pt=at(e);burst(...pt,2.2)};
+cv.onpointermove=e=>{const q=at(e);if(pt)for(const o of orbs){const k=Math.exp(-((o.x-q[0])**2+(o.y-q[1])**2)*3.5)*(1.2-o.z*.8);
+  o.vx+=Math.max(-.5,Math.min(.5,q[0]-pt[0]))*k*7;o.vy+=Math.max(-.5,Math.min(.5,q[1]-pt[1]))*k*7}pt=q};
+cv.onpointerleave=cv.onpointercancel=()=>pt=null; cv.onpointerup=e=>{if(e.pointerType!=='mouse')pt=null};
+
+/* ---------- controls ---------- */
+const S=['react','goo','soft','hue'];
+try{const v=JSON.parse(localStorage.orbs||'{}');for(const s of S)if(v[s]!=null)$(s).value=v[s]}catch(e){}
+for(const s of S)$(s).oninput=()=>{try{localStorage.orbs=JSON.stringify(Object.fromEntries(S.map(s=>[s,$(s).value])))}catch(e){}};
+const panel=on=>{$('panel').hidden=!on;$('show').hidden=on;(on?$('hide'):$('show')).focus({preventScroll:true})};
+$('hide').onclick=()=>panel(false);$('show').onclick=()=>panel(true);
+const full=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.()??Promise.reject()).catch(()=>msg('Full screen is not available here.'))};
+$('full').onclick=full;
+let idle; const wake=()=>{document.body.classList.remove('idle');clearTimeout(idle);if(document.fullscreenElement||$('panel').hidden)idle=setTimeout(()=>document.body.classList.add('idle'),3000)};
+for(const e of ['pointermove','pointerdown','keydown'])addEventListener(e,wake); document.addEventListener('fullscreenchange',wake);
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();if(k==='h')panel($('panel').hidden);if(k==='f')full()});
+
+/* ---------- frame loop ---------- */
+let scale=1,avg=16,prev=0,T=0,glide=0,lost=false;
+const bars=[...$('lv').children];
+const frame=ms=>{
+  requestAnimationFrame(frame); if(lost)return;
+  const gap=ms-prev; prev=ms; const dt=Math.min(.05,Math.max(.001,gap/1000)); T+=dt;
+  if(gap<200&&T>1){avg+=(gap-avg)*.04; if(avg>24&&scale>.4){scale*=.85;avg=16}}      // drop resolution before dropping frames
+  listen(T,dt);
+  const re=+$('react').value,[bass,mid,treb]=lv.map(v=>v*re),asp=innerWidth/innerHeight,speed=calm?.25:1;
+  glide+=dt*speed*(.22+mid*.55);
+  const w=Math.round(innerWidth*Math.min(devicePixelRatio||1,1.5)*scale),h=Math.round(innerHeight*Math.min(devicePixelRatio||1,1.5)*scale);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+  const size=Math.min(1,.62+asp*.22), goo=+$('goo').value;
+  for(const o of orbs){
+    const g=glide*o.w, tx=o.hx*Math.max(asp,.55)+.16*Math.sin(g+o.a), ty=o.hy+.14*Math.cos(g*.83+o.t);
+    if(!o.on){o.x=tx;o.y=ty;o.on=1}
+    o.vx+=(tx-o.x)*9*dt;o.vy+=(ty-o.y)*9*dt; const f=Math.exp(-dt*3.2);o.vx*=f;o.vy*=f;o.x+=o.vx*dt;o.y+=o.vy*dt;
+    const beat=o.i%3===0?bass:o.i%3===1?mid*.7:bass*.5+treb*.5, r=o.r*size*(1+beat*.34), tilt=o.t+g*.25;
+    Cd.set([o.x,o.y,r,o.s],o.i*12);
+    o.k.forEach((k,j)=>{const a=k.a+g*(j?-.7:.9),far=(o.i<3?.35:1)*k.d*r*(.75+goo*.6+treb*.25);
+      Cd.set([o.x+Math.cos(a)*far,o.y+Math.sin(a)*far,r*k.r*(o.i<3?.75:.8),o.s],o.i*12+4+j*4)});
+    Pd.set([o.a+g*.4+treb*.8,o.z,.50+.22*o.z,tilt],o.i*4);
+  }
+  gl.uniform2f(U.R,w,h);gl.uniform1f(U.goo,goo);gl.uniform1f(U.soft,+$('soft').value);gl.uniform1f(U.hue,+$('hue').value+treb*.07);
+  gl.uniform1f(U.flash,flash*Math.min(1,re)*(calm?0:1));gl.uniform1f(U.T,calm?0:T%10);
+  gl.uniform4fv(U.C,Cd);gl.uniform4fv(U.P,Pd);gl.uniform3fv(U.A,Ad);gl.uniform3fv(U.B,Bd);gl.drawArrays(gl.TRIANGLES,0,3);
+  bars.forEach((b,i)=>b.style.transform=`scaleY(${Math.max(.04,Math.min(1,lv[i]))})`);
+};
+if(!gl)msg('This browser has WebGL 2 turned off, so the orbs cannot be drawn.');
+else{setup();gl.bindVertexArray(gl.createVertexArray());
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
+  cv.addEventListener('webglcontextrestored',()=>{setup();gl.bindVertexArray(gl.createVertexArray());lost=false});
+  requestAnimationFrame(frame)}
+}
+</script>
+</body>
+</html>
