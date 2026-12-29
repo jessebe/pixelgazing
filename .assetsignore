@@ -1,0 +1,11 @@
+# Files in the repo that should not be served on the site
+.git
+.github
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+CNAME
+_config.yml
+README.md
