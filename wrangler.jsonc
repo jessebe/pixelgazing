@@ -5,5 +5,8 @@
   "compatibility_date": "2026-12-01",
   // The pixelgazing.net domain is managed in the dashboard, so no "routes" here.
   "workers_dev": false,
+  // Gives each pull request its own preview link.
+  "preview_urls": true,
+  "previews": {},
   "assets": { "directory": "." }
 }
